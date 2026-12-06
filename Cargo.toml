@@ -1,0 +1,68 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+repository = "https://github.com/mzak-dev/ProceduraSuite"
+
+[workspace.dependencies]
+bevy = { version = "0.20", default-features = false, features = [
+    "bevy_winit", "bevy_window", "bevy_render", "bevy_core_pipeline", "bevy_log", "bevy_asset", "x11", "wayland", "multi_threaded",
+] }
+bevy_egui = "0.43"
+color-eyre = "0.6"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-error = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+similar_names = "allow"
+too_many_lines = "allow"
+cast_precision_loss = "allow"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "warn"
+unwrap_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+mem_forget = "warn"
+mod_module_files = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+float_cmp_const = "warn"
+lossy_float_literal = "warn"
+rc_buffer = "warn"
+clone_on_ref_ptr = "warn"
+infinite_loop = "warn"
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+cast_possible_wrap = "warn"
+cast_lossless = "warn"
+wildcard_imports = "warn"
+needless_for_each = "warn"
+float_cmp = "warn"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
