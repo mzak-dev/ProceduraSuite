@@ -102,7 +102,7 @@ pub fn max_inset(polygon: &[DVec2]) -> f64 {
     let size = max - min;
     let (mut low, mut high) = (0.0, 0.5 * size.min_element() + 0.01);
     for _ in 0..40 {
-        let middle = (low + high) / 2.0;
+        let middle = f64::midpoint(low, high);
         if inset(polygon, middle).is_some() {
             low = middle;
         } else {
