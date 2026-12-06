@@ -1,0 +1,23 @@
+[package]
+name = "procedura-export"
+description = "glTF 2.0 binary export for ProceduraSuite buildings, with collision nodes for Godot."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+glam.workspace = true
+gltf-json = { version = "1.4", features = ["names", "extras"] }
+procedura-arch = { path = "../procedura-arch" }
+procedura-core = { path = "../procedura-core" }
+serde_json = "1"
+thiserror.workspace = true
+
+[dev-dependencies]
+procedura-style-medieval = { path = "../procedura-style-medieval" }
+
+[lints]
+workspace = true
