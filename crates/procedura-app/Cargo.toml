@@ -1,0 +1,27 @@
+[package]
+name = "procedura-app"
+description = "ProceduraSuite building editor application (Bevy + egui)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+bevy.workspace = true
+bevy_egui.workspace = true
+color-eyre.workspace = true
+egui-phosphor = "0.14"
+glam.workspace = true
+procedura-arch = { path = "../procedura-arch" }
+procedura-core = { path = "../procedura-core" }
+procedura-export = { path = "../procedura-export" }
+procedura-style-medieval = { path = "../procedura-style-medieval" }
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-error.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

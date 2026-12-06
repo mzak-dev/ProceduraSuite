@@ -1,0 +1,26 @@
+[package]
+name = "procedura-cli"
+description = "Command line interface of ProceduraSuite: generate and export buildings without the editor."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "procedura"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+color-eyre.workspace = true
+procedura-arch = { path = "../procedura-arch" }
+procedura-core = { path = "../procedura-core" }
+procedura-export = { path = "../procedura-export" }
+procedura-style-medieval = { path = "../procedura-style-medieval" }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
