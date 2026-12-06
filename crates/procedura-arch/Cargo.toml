@@ -1,0 +1,18 @@
+[package]
+name = "procedura-arch"
+description = "Architectural meshing for ProceduraSuite: turns an element tree into per-element meshes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+glam.workspace = true
+procedura-core = { path = "../procedura-core" }
+procedura-geom = { path = "../procedura-geom" }
+tracing.workspace = true
+
+[lints]
+workspace = true

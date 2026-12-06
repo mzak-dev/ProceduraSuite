@@ -82,6 +82,48 @@ impl Element {
     }
 }
 
+impl Element {
+    /// Returns parameter `key` as a float, accepting integers too.
+    pub fn float(&self, key: &str) -> Option<f64> {
+        match self.params.get(key)? {
+            Value::Float(value) => Some(*value),
+            #[expect(clippy::cast_precision_loss, reason = "parameter integers are small")]
+            Value::Int(value) => Some(*value as f64),
+            Value::Bool(_) | Value::Text(_) => None,
+        }
+    }
+
+    /// Returns parameter `key` as text.
+    pub fn text(&self, key: &str) -> Option<&str> {
+        match self.params.get(key)? {
+            Value::Text(value) => Some(value),
+            Value::Float(_) | Value::Int(_) | Value::Bool(_) => None,
+        }
+    }
+
+    /// Returns parameter `key` as a flag.
+    pub fn flag(&self, key: &str) -> Option<bool> {
+        match self.params.get(key)? {
+            Value::Bool(value) => Some(*value),
+            Value::Float(_) | Value::Int(_) | Value::Text(_) => None,
+        }
+    }
+
+    /// Sets a float parameter and returns the element, for builder-style construction.
+    #[must_use]
+    pub fn with_float(mut self, key: &str, value: f64) -> Self {
+        self.params.insert(key.to_owned(), Value::Float(value));
+        self
+    }
+
+    /// Sets a text parameter and returns the element.
+    #[must_use]
+    pub fn with_text(mut self, key: &str, value: &str) -> Self {
+        self.params.insert(key.to_owned(), Value::Text(value.to_owned()));
+        self
+    }
+}
+
 /// Flat, ordered store of elements; parents are referenced by id.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ElementTree {

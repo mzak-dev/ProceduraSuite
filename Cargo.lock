@@ -4070,6 +4070,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "procedura-arch"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "procedura-core",
+ "procedura-geom",
+ "tracing",
+]
+
+[[package]]
 name = "procedura-core"
 version = "0.1.0"
 dependencies = [
@@ -4086,6 +4096,15 @@ version = "0.1.0"
 dependencies = [
  "glam",
  "proptest",
+]
+
+[[package]]
+name = "procedura-style-medieval"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "procedura-arch",
+ "procedura-core",
 ]
 
 [[package]]

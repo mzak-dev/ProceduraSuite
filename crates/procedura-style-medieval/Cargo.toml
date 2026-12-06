@@ -1,0 +1,19 @@
+[package]
+name = "procedura-style-medieval"
+description = "Early medieval style pack for ProceduraSuite: log huts and related buildings."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+procedura-arch = { path = "../procedura-arch" }
+procedura-core = { path = "../procedura-core" }
+
+[dev-dependencies]
+glam.workspace = true
+
+[lints]
+workspace = true
