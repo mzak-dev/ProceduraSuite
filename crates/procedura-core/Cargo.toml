@@ -1,0 +1,19 @@
+[package]
+name = "procedura-core"
+description = "ProceduraSuite document model: recipe, element tree, edit layer, commands, undo and RON persistence."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+glam.workspace = true
+ron.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

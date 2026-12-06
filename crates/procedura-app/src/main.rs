@@ -8,7 +8,9 @@ mod logging;
 
 use bevy::ecs::error::Result as BevyResult;
 use bevy::log::LogPlugin;
-use bevy::prelude::{App, ClearColor, Color, DefaultPlugins, PluginGroup, Window, WindowPlugin};
+use bevy::prelude::{
+    App, Camera2d, ClearColor, Color, Commands, DefaultPlugins, PluginGroup, Startup, Window, WindowPlugin,
+};
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 use color_eyre::eyre::Result;
 
@@ -32,9 +34,15 @@ fn main() -> Result<()> {
         )
         .add_plugins(EguiPlugin::default())
         .insert_resource(ClearColor(Color::srgb(0.08, 0.08, 0.09)))
+        .add_systems(Startup, spawn_camera)
         .add_systems(EguiPrimaryContextPass, placeholder_ui)
         .run();
     Ok(())
+}
+
+/// Spawns the 2D camera that egui renders through.
+fn spawn_camera(mut commands: Commands<'_, '_>) {
+    commands.spawn(Camera2d);
 }
 
 /// Placeholder panel until the dockable editor layout lands.
