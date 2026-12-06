@@ -42,7 +42,10 @@ pub fn export_glb(tree: &ElementTree, meshes: &[ElementMesh], profile: Profile) 
     let Profile::GodotFpp = profile;
     let mut writer = Writer::default();
     for mesh in meshes {
-        writer.add_mesh(mesh);
+        writer.add_mesh(&mesh.id, &mesh.name, mesh.material, &mesh.mesh, false);
+        if let Some(collision) = &mesh.collision {
+            writer.add_mesh(&mesh.id, &mesh.name, mesh.material, collision, true);
+        }
     }
     writer.build_nodes(tree, meshes);
     writer.finish()
@@ -57,6 +60,7 @@ struct Writer {
     materials: Vec<json::Material>,
     material_index: BTreeMap<Material, u32>,
     mesh_index: BTreeMap<ElementId, u32>,
+    collision_index: BTreeMap<ElementId, u32>,
     nodes: Vec<json::Node>,
     roots: Vec<u32>,
 }
@@ -130,8 +134,7 @@ impl Writer {
         index
     }
 
-    fn add_mesh(&mut self, element: &ElementMesh) {
-        let mesh: &MeshBuilder = &element.mesh;
+    fn add_mesh(&mut self, id: &ElementId, name: &str, material: Material, mesh: &MeshBuilder, collision: bool) {
         if mesh.is_empty() {
             return;
         }
@@ -176,18 +179,23 @@ impl Writer {
             None,
             None,
         );
-        let material = self.material(element.material);
+        let material = self.material(material);
+        let colors = if collision { None } else { Some(self.push_colors(mesh)) };
 
-        let attributes = [
+        let mut pairs = vec![
             (json::mesh::Semantic::Positions, position),
             (json::mesh::Semantic::Normals, normal),
             (json::mesh::Semantic::TexCoords(0), uv),
-        ]
-        .into_iter()
-        .map(|(semantic, accessor)| (Checked::Valid(semantic), json::Index::new(accessor)))
-        .collect();
+        ];
+        if let Some(colors) = colors {
+            pairs.push((json::mesh::Semantic::Colors(0), colors));
+        }
+        let attributes = pairs
+            .into_iter()
+            .map(|(semantic, accessor)| (Checked::Valid(semantic), json::Index::new(accessor)))
+            .collect();
         self.meshes.push(json::Mesh {
-            name: Some(element.name.clone()),
+            name: Some(name.to_owned()),
             primitives: vec![json::mesh::Primitive {
                 attributes,
                 indices: Some(json::Index::new(index)),
@@ -201,8 +209,18 @@ impl Writer {
             extensions: None,
             extras: None,
         });
-        self.mesh_index
-            .insert(element.id.clone(), index_u32(self.meshes.len() - 1));
+        let index = index_u32(self.meshes.len() - 1);
+        if collision {
+            self.collision_index.insert(id.clone(), index);
+        } else {
+            self.mesh_index.insert(id.clone(), index);
+        }
+    }
+
+    fn push_colors(&mut self, mesh: &MeshBuilder) -> u32 {
+        let bytes = bytemuck_f32(mesh.colors.as_flattened());
+        let view = self.push_view(&bytes, json::buffer::Target::ArrayBuffer);
+        self.push_accessor(view, mesh.colors.len(), ComponentType::F32, Type::Vec4, None, None)
     }
 
     fn build_nodes(&mut self, tree: &ElementTree, meshes: &[ElementMesh]) {
@@ -234,17 +252,19 @@ impl Writer {
             }
         }
         for element in tree.iter() {
-            let (Some(placement), Some(mesh)) = (placements.get(&element.id), self.mesh_index.get(&element.id)) else {
+            let Some(mesh) = self.collision_index.get(&element.id) else {
                 continue;
             };
-            if !placement.collider {
-                continue;
-            }
-            self.nodes.push(json::Node {
+            let collision_node = json::Node {
                 name: Some(format!("{}-colonly", element.name)),
                 mesh: Some(json::Index::new(*mesh)),
                 ..empty_node()
-            });
+            };
+            let mut collision_node = collision_node;
+            if let Some(placement) = placements.get(&element.id) {
+                apply_transform(&mut collision_node, placement);
+            }
+            self.nodes.push(collision_node);
             let collision = index_u32(self.nodes.len() - 1);
             self.nodes[node_of[&element.id] as usize]
                 .children
@@ -379,7 +399,7 @@ mod tests {
         assert_eq!(&glb[16..20], b"JSON");
         let json: serde_json::Value = serde_json::from_slice(&glb[20..20 + json_len]).expect("valid JSON");
         assert_eq!(json["asset"]["version"], "2.0");
-        assert_eq!(json["materials"].as_array().map(Vec::len), Some(4));
+        assert_eq!(json["materials"].as_array().map(Vec::len), Some(5));
     }
 
     #[test]

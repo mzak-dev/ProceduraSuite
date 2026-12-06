@@ -42,3 +42,7 @@ pub const EAVE_Y: &str = "eave_y";
 pub const MATERIAL: &str = "material";
 /// Door leaf: hinge side, `1.0` hinge at the opening's start, `-1.0` at its end.
 pub const HINGE_SIDE: &str = "hinge_side";
+/// Wall: how far the logs run past both ends (corner joints), `0` for none.
+pub const PROTRUDE: &str = "protrude";
+/// Wall: `1.0` shifts the log courses by half a step so crossing walls interlock.
+pub const PHASE: &str = "phase";

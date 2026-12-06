@@ -10,8 +10,10 @@ pub enum Material {
     Thatch,
     /// Packed clay: floors, hearths.
     Clay,
-    /// Sawn planks: doors, shutters.
+    /// Sawn planks: doors, frames, gables.
     Planks,
+    /// Fieldstone: plinths.
+    Stone,
 }
 
 impl Material {
@@ -21,6 +23,7 @@ impl Material {
             "thatch" => Self::Thatch,
             "clay" => Self::Clay,
             "planks" => Self::Planks,
+            "stone" => Self::Stone,
             _ => Self::Log,
         }
     }
@@ -32,16 +35,18 @@ impl Material {
             Self::Thatch => "thatch",
             Self::Clay => "clay",
             Self::Planks => "planks",
+            Self::Stone => "stone",
         }
     }
 
     /// Base colour as linear RGBA, until textures arrive.
     pub fn base_color(self) -> [f32; 4] {
         match self {
-            Self::Log => [0.30, 0.18, 0.09, 1.0],
-            Self::Thatch => [0.55, 0.42, 0.18, 1.0],
+            Self::Log => [0.40, 0.28, 0.17, 1.0],
+            Self::Thatch => [0.55, 0.43, 0.21, 1.0],
             Self::Clay => [0.36, 0.25, 0.16, 1.0],
-            Self::Planks => [0.42, 0.28, 0.14, 1.0],
+            Self::Planks => [0.46, 0.34, 0.20, 1.0],
+            Self::Stone => [0.42, 0.41, 0.38, 1.0],
         }
     }
 }

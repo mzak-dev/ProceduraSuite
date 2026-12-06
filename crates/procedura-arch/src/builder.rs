@@ -4,7 +4,7 @@ use glam::{DAffine3, DVec2, DVec3};
 use procedura_geom as geom;
 
 /// An indexed triangle mesh with flat-shaded vertices.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct MeshBuilder {
     /// Vertex positions in metres.
     pub positions: Vec<[f32; 3]>,
@@ -12,14 +12,36 @@ pub struct MeshBuilder {
     pub normals: Vec<[f32; 3]>,
     /// Texture coordinates in metres.
     pub uvs: Vec<[f32; 2]>,
+    /// Vertex colours (RGBA), multiplied with the material colour.
+    pub colors: Vec<[f32; 4]>,
     /// Triangle indices, counter-clockwise when viewed from outside.
     pub indices: Vec<u32>,
+    tint: [f32; 3],
+}
+
+impl Default for MeshBuilder {
+    fn default() -> Self {
+        Self {
+            positions: Vec::new(),
+            normals: Vec::new(),
+            uvs: Vec::new(),
+            colors: Vec::new(),
+            indices: Vec::new(),
+            tint: [1.0; 3],
+        }
+    }
 }
 
 impl MeshBuilder {
     /// Creates an empty mesh.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Sets the vertex colour multiplier for everything added from now on; channels are clamped to `0..=1` as glTF
+    /// requires.
+    pub fn set_tint(&mut self, tint: [f32; 3]) {
+        self.tint = tint.map(|channel| channel.clamp(0.0, 1.0));
     }
 
     /// Whether the mesh has no triangles.
@@ -50,6 +72,7 @@ impl MeshBuilder {
             self.positions.push(corner.as_vec3().to_array());
             self.normals.push(normal.as_vec3().to_array());
             self.uvs.push([uv.x as f32, uv.y as f32]);
+            self.colors.push([self.tint[0], self.tint[1], self.tint[2], 1.0]);
         }
         for idx in 1..world.len() as u32 - 1 {
             self.indices.extend([base, base + idx, base + idx + 1]);
@@ -141,6 +164,7 @@ impl MeshBuilder {
         self.positions.extend(&other.positions);
         self.normals.extend(&other.normals);
         self.uvs.extend(&other.uvs);
+        self.colors.extend(&other.colors);
         self.indices.extend(other.indices.iter().map(|index| index + offset));
     }
 
