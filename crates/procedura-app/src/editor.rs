@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use bevy::prelude::Resource;
 use procedura_arch::build_meshes;
-use procedura_core::{Command, Document, Edit, ElementId, Value};
+use procedura_core::{Command, Document, Edit, ElementId, Recipe, Value};
 use procedura_export::{Profile, export_glb};
 use procedura_style_medieval::{HutGenerator, default_hut_recipe};
 
@@ -22,6 +22,8 @@ pub(crate) enum Status {
 pub(crate) struct Editor {
     pub(crate) document: Document,
     pub(crate) selected: Option<ElementId>,
+    /// The recipe the document started from, to mark modified parameters.
+    pub(crate) defaults: Recipe,
     /// Set whenever the scene must be rebuilt from the document.
     pub(crate) dirty: bool,
     pub(crate) status: Status,
@@ -36,10 +38,12 @@ impl Editor {
     ///
     /// Returns the generator error if the default recipe cannot be generated.
     pub(crate) fn new() -> procedura_core::Result<Self> {
-        let document = Document::new(default_hut_recipe(1), Arc::new(HutGenerator))?;
+        let defaults = default_hut_recipe(1);
+        let document = Document::new(defaults.clone(), Arc::new(HutGenerator))?;
         Ok(Self {
             document,
             selected: None,
+            defaults,
             dirty: true,
             status: Status::Idle,
             export_path: "chata.glb".to_owned(),
@@ -56,6 +60,23 @@ impl Editor {
             }
             Err(error) => self.status = Status::Error(error.to_string()),
         }
+    }
+
+    pub(crate) fn set_seed(&mut self, seed: f64) {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "clamped to the field range"
+        )]
+        let seed = seed.clamp(0.0, 99_999.0).round() as u32;
+        self.run(Command::SetSeed { seed });
+    }
+
+    pub(crate) fn randomize_seed(&mut self) {
+        let seed = self.document.recipe().seed;
+        self.run(Command::SetSeed {
+            seed: seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223) % 100_000,
+        });
     }
 
     pub(crate) fn set_param(&mut self, key: &str, value: f64) {

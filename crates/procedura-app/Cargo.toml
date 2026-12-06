@@ -12,6 +12,7 @@ publish = false
 bevy.workspace = true
 bevy_egui.workspace = true
 color-eyre.workspace = true
+egui-phosphor = "0.14"
 glam.workspace = true
 procedura-arch = { path = "../procedura-arch" }
 procedura-core = { path = "../procedura-core" }
