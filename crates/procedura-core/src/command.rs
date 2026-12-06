@@ -30,6 +30,13 @@ pub enum Command {
         /// Position in the edit list.
         index: usize,
     },
+    /// Replaces the edit at `index`, e.g. while dragging a gizmo.
+    ReplaceEdit {
+        /// Position in the edit list.
+        index: usize,
+        /// The new edit.
+        edit: Edit,
+    },
 }
 
 impl Command {
@@ -38,8 +45,18 @@ impl Command {
         match self {
             Self::SetRecipeParam { key, .. } => format!("Parameter {key}"),
             Self::SetSeed { seed } => format!("Seed {seed}"),
-            Self::InsertEdit { edit, .. } => edit.label(),
+            Self::InsertEdit { edit, .. } | Self::ReplaceEdit { edit, .. } => edit.label(),
             Self::RemoveEdit { .. } => "Remove edit".to_owned(),
+        }
+    }
+
+    /// Commands with the same key merge into one undo step when run through
+    /// [`crate::Document::execute_coalescing`], so dragging a slider is a single step.
+    pub fn coalesce_key(&self) -> Option<String> {
+        match self {
+            Self::SetRecipeParam { key, .. } => Some(format!("param:{key}")),
+            Self::ReplaceEdit { index, .. } => Some(format!("edit:{index}")),
+            Self::SetSeed { .. } | Self::InsertEdit { .. } | Self::RemoveEdit { .. } => None,
         }
     }
 }

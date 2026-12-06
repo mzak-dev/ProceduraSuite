@@ -12,6 +12,11 @@ publish = false
 bevy.workspace = true
 bevy_egui.workspace = true
 color-eyre.workspace = true
+glam.workspace = true
+procedura-arch = { path = "../procedura-arch" }
+procedura-core = { path = "../procedura-core" }
+procedura-export = { path = "../procedura-export" }
+procedura-style-medieval = { path = "../procedura-style-medieval" }
 tracing.workspace = true
 tracing-appender.workspace = true
 tracing-error.workspace = true

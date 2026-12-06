@@ -184,3 +184,49 @@ fn newer_format_versions_are_rejected() {
     let result = Document::from_ron(&text, Arc::new(BoxGenerator));
     assert!(matches!(result, Err(Error::UnsupportedVersion { found: 99, .. })));
 }
+
+#[test]
+fn coalescing_merges_a_drag_into_one_undo_step() {
+    let mut document = Document::new(recipe(), Arc::new(BoxGenerator)).expect("generate");
+    for height in [2.5, 2.8, 3.1] {
+        document
+            .execute_coalescing(Command::SetRecipeParam {
+                key: "wall_height".to_owned(),
+                value: Some(Value::Float(height)),
+            })
+            .expect("drag");
+    }
+    assert_eq!(document.recipe().float("wall_height"), Some(3.1));
+    assert!(document.undo().expect("undo"));
+    assert_eq!(
+        document.recipe().float("wall_height"),
+        None,
+        "one undo reverts the whole drag"
+    );
+    assert!(!document.undo().expect("nothing left"));
+    assert!(document.redo().expect("redo"));
+    assert_eq!(document.recipe().float("wall_height"), Some(3.1));
+}
+
+#[test]
+fn replace_edit_swaps_in_place_and_inverts() {
+    let mut document = Document::new(recipe(), Arc::new(BoxGenerator)).expect("generate");
+    document
+        .add_edit(Edit::Translate {
+            target: window(0, 0),
+            delta: DVec3::X,
+        })
+        .expect("move");
+    document
+        .execute(Command::ReplaceEdit {
+            index: 0,
+            edit: Edit::Translate {
+                target: window(0, 0),
+                delta: DVec3::Z,
+            },
+        })
+        .expect("replace");
+    assert_eq!(document.tree().element(&window(0, 0)).map(|e| e.offset), Some(DVec3::Z));
+    assert!(document.undo().expect("undo"));
+    assert_eq!(document.tree().element(&window(0, 0)).map(|e| e.offset), Some(DVec3::X));
+}

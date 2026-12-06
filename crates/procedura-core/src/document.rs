@@ -117,6 +117,33 @@ impl Document {
         Ok(())
     }
 
+    /// Like [`Document::execute`], but merges into the previous undo step when both commands share a
+    /// [`Command::coalesce_key`] and nothing was undone in between.
+    ///
+    /// # Errors
+    ///
+    /// See [`Document::execute`].
+    pub fn execute_coalescing(&mut self, command: Command) -> Result<()> {
+        let key = command.coalesce_key();
+        let mergeable = key.is_some()
+            && self.redo_stack.is_empty()
+            && self
+                .undo_stack
+                .last()
+                .is_some_and(|entry| entry.redo.coalesce_key() == key);
+        if !mergeable {
+            return self.execute(command);
+        }
+        let label = command.label();
+        // The merged step keeps the original inverse, so one undo returns to the state before the drag began.
+        self.apply(&command)?;
+        if let Some(entry) = self.undo_stack.last_mut() {
+            entry.redo = command;
+            entry.label = label;
+        }
+        Ok(())
+    }
+
     /// Convenience: appends an edit at the end of the edit layer.
     ///
     /// # Errors
@@ -201,6 +228,17 @@ impl Document {
                 }
                 self.file.edits.insert(*index, edit.clone());
                 Ok(Command::RemoveEdit { index: *index })
+            }
+            Command::ReplaceEdit { index, edit } => {
+                let len = self.file.edits.len();
+                let Some(slot) = self.file.edits.get_mut(*index) else {
+                    return Err(Error::EditIndex { index: *index, len });
+                };
+                let previous = std::mem::replace(slot, edit.clone());
+                Ok(Command::ReplaceEdit {
+                    index: *index,
+                    edit: previous,
+                })
             }
             Command::RemoveEdit { index } => {
                 let len = self.file.edits.len();

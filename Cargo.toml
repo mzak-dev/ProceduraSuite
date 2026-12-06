@@ -11,7 +11,7 @@ repository = "https://github.com/mzak-dev/ProceduraSuite"
 
 [workspace.dependencies]
 bevy = { version = "0.20", default-features = false, features = [
-    "bevy_winit", "bevy_window", "bevy_render", "bevy_core_pipeline", "bevy_log", "bevy_asset", "x11", "wayland", "multi_threaded",
+    "bevy_winit", "bevy_window", "bevy_render", "bevy_core_pipeline", "bevy_log", "bevy_asset", "bevy_pbr", "bevy_mesh", "bevy_picking", "tonemapping_luts", "x11", "wayland", "multi_threaded",
 ] }
 bevy_egui = "0.43"
 color-eyre = "0.6"
